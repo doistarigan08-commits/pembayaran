@@ -1,0 +1,184 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #e0e7ff, #f8fafc);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  position: relative;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px);
+  border-radius: 22px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+  transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+
+h3 {
+  font-size: 30px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.saldo-card {
+  text-align: center;
+}
+
+.label {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+#saldo {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 8px 0 14px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1px solid #ccc;
+  outline: none;
+  margin-top: 10px;
+  margin-bottom: 12px;
+  background: #f1f5f9;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+input:focus {
+  background: #e2e8f0;
+}
+
+/* BUTTON */
+.btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 16px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #007aff, #339cff);
+  color: white;
+}
+
+.btn.success {
+  background: linear-gradient(135deg, #34c759, #30d158);
+  color: white;
+}
+
+/* QRIS */
+.qris img {
+  width: 180px;
+  margin: 12px auto;
+  display: block;
+  border-radius: 14px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.item {
+  background: #fff;
+  padding: 14px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 120px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+  transition: 0.2s;
+}
+
+.item:active {
+  transform: scale(0.95);
+}
+
+.item p {
+  font-size: 14px;
+}
+
+.item b {
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+.item button {
+  margin-top: auto;
+  padding: 9px;
+  border: none;
+  border-radius: 10px;
+  background: #007aff;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 🔥 FIX UTAMA (TOPUP & QRIS) */
+#topupBox,
+#qrisBox {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  display: none;
+}
+
+#topupBox,
+#qrisBox {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  transition: all 0.25s ease;
+  pointer-events: none;
+  display: none;
+}
+
+#topupBox.show,
+#qrisBox.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  display: block;
+  pointer-events: auto;
+}
+
+/* QR BOX */
+.qr-main {
+  width: 200px;
+  border-radius: 12px;
+}

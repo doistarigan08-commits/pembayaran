@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jasteb Payment</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pembayaran.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="card saldo-card">
+    <p class="label">Saldo Kamu</p>
+    <h1 id="saldo">Rp 0</h1>
+    <button id="btnTopup" class="btn primary">+ Top Up</button>
+  </div>
+
+  <div class="card" id="topupBox">
+    <p class="label">Masukkan Nominal</p>
+    <input type="number" id="nominal" placeholder="Contoh: 10000">
+    <button id="btnQR" class="btn primary">Buat QRIS</button>
+  </div>
+
+  <div class="card qris" id="qrisBox">
+    <p id="textNominal"></p>
+    <img src="dois.png" class="qr-main"
+    onerror="this.src='https://via.placeholder.com/200?text=QRIS'">
+    <button id="btnConfirm" class="btn success">Saya Sudah Bayar</button>
+  </div>
+
+  <div class="card">
+    <h3>LIST JASTEB</h3>
+    <input type="text" id="email" placeholder="nama@email.com">
+    <div id="list" class="grid"></div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+window.onload = function () {
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAEzToZ33xqgsKM2H8Ud-_ti_B5xJWmliM",
+  authDomain: "doisgacor.firebaseapp.com",
+  projectId: "doisgacor"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const userLocal = JSON.parse(localStorage.getItem("loginUser"));
+
+if (!userLocal) {
+  alert("Login dulu!");
+  window.location.href = "login.html";
+}
+
+// ================= SALDO =================
+function loadUser() {
+  db.collection("users").get().then(snapshot => {
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (data.username === userLocal.username) {
+        document.getElementById("saldo").innerText = "Rp " + (data.saldo || 0);
+      }
+    });
+  });
+}
+loadUser();
+
+// ================= ELEMENT =================
+const btnTopup = document.getElementById("btnTopup");
+const btnQR = document.getElementById("btnQR");
+const btnConfirm = document.getElementById("btnConfirm");
+const topupBox = document.getElementById("topupBox");
+const qrisBox = document.getElementById("qrisBox");
+
+// 🔥 AWAL SEMBUNYI (PAKAI CLASS BUKAN STYLE)
+topupBox.classList.remove("show");
+qrisBox.classList.remove("show");
+
+// ================= TOPUP =================
+btnTopup.onclick = function () {
+  topupBox.classList.toggle("show");
+};
+
+// ================= QR =================
+btnQR.onclick = function () {
+  const nominal = document.getElementById("nominal").value;
+
+  if (!nominal) return alert("Masukkan nominal!");
+
+  qrisBox.classList.add("show");
+  document.getElementById("textNominal").innerText = "Rp " + nominal;
+};
+
+// ================= CONFIRM =================
+btnConfirm.onclick = function () {
+  const nominal = document.getElementById("nominal").value;
+
+  if (!nominal) return alert("Masukkan nominal!");
+
+  const text = `Halo Admin
+
+User: ${userLocal.username}
+Topup: Rp ${nominal}
+
+Saya sudah transfer, mohon dicek`;
+
+  const nomor = "62895328913141"; // ganti nomor kamu
+
+  window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(text)}`);
+
+  alert("Menunggu konfirmasi admin");
+
+  qrisBox.classList.remove("show");
+  topupBox.classList.remove("show");
+};
+
+// ================= LIST =================
+const list = document.getElementById("list");
+
+const dataJasteb = [
+  { nama: "100 RES", harga: 5000 },
+  { nama: "200 RES", harga: 10000 },
+  { nama: "300 RES", harga: 15000 },
+  { nama: "400 RES", harga: 20000 },
+  { nama: "500 RES", harga: 25000 },
+  { nama: "600 RES", harga: 30000 },
+  { nama: "700 RES", harga: 35000 },
+  { nama: "800 RES", harga: 40000 },
+  { nama: "900 RES", harga: 45000 },
+  { nama: "1000 RES", harga: 50000 },
+
+  { nama: "TEAM JASTEB", harga: 55000 },
+  { nama: "FOUNDER JASTEB", harga: 80000 }
+];
+
+dataJasteb.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "item";
+
+  const btn = document.createElement("button");
+  btn.innerText = "Beli";
+
+  btn.onclick = function () {
+    beli(item.nama, item.harga);
+  };
+
+  div.innerHTML = `
+    <p>${item.nama}</p>
+    <b>Rp ${item.harga}</b>
+  `;
+
+  div.appendChild(btn);
+  list.appendChild(div);
+});
+
+// ================= BELI =================
+function beli(namaBarang, harga) {
+  const email = document.getElementById("email").value;
+
+  if (!email) return alert("Isi email!");
+
+  db.collection("users").get().then(snapshot => {
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      if (data.username === userLocal.username) {
+
+        if ((data.saldo || 0) < harga) {
+          alert("Saldo tidak cukup!");
+          return;
+        }
+
+        const sisaSaldo = data.saldo - harga;
+
+        db.collection("users").doc(doc.id).update({
+          saldo: sisaSaldo
+        });
+
+        const text = `Order Baru
+
+User: ${data.username}
+Email: ${email}
+Barang: ${namaBarang}
+Harga: Rp ${harga}
+Sisa Saldo: Rp ${sisaSaldo}`;
+
+        window.open(`https://wa.me/628xxxxxxxxxx?text=${encodeURIComponent(text)}`);
+
+        loadUser();
+      }
+    });
+  });
+}
+
+};
+</script>
+
+</body>
+</html>
